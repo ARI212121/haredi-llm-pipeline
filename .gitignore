@@ -6,3 +6,6 @@ models/
 *.jsonl
 out/
 __pycache__/
+eval/
+prompts/eval_gen.txt
+scripts/03_gen_eval.py
