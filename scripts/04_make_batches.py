@@ -18,7 +18,7 @@ def text_of(title):
     t = pg[0].get("extract", "") or ""
     t = re.split(r"\n==+ ?(ראו גם|קישורים חיצוניים|הערות שוליים|לקריאה נוספת|מקורות|הערות) ?==+", t)[0]
     return pg[0].get("pageid"), re.sub(r"\n{3,}", "\n\n", t).strip()[:7000]
-ap = argparse.ArgumentParser(); ap.add_argument("articles"); ap.add_argument("--size", type=int, default=50); ap.add_argument("--exclude", default="")
+ap = argparse.ArgumentParser(); ap.add_argument("articles"); ap.add_argument("--size", type=int, default=50); ap.add_argument("--exclude", default=""); ap.add_argument("--start", type=int, default=0)
 a = ap.parse_args()
 excl = set(open(a.exclude).read().split()) if a.exclude and os.path.exists(a.exclude) else set()
 arts = [json.loads(l) for l in open(a.articles, encoding="utf8")]
@@ -28,8 +28,9 @@ try:
     G.api(f"https://www.googleapis.com/drive/v3/files/{folder}/permissions?sendNotificationEmail=false",
           data=json.dumps({"type": "user", "role": "writer", "emailAddress": "arish121548@gmail.com"}).encode(), method="POST", headers={"Content-Type": "application/json"})
 except Exception as e: print("share:", e)
-G.upload(os.path.expanduser("~/haredi_llm/gen/הנחיות.txt"), folder)
-manifest = {}; cur = []; n = 0
+if not a.start: G.upload(os.path.expanduser("~/haredi_llm/gen/הנחיות.txt"), folder)
+mf = f"{OUT}/manifest.json"
+manifest = json.load(open(mf)) if a.start and os.path.exists(mf) else {}; cur = []; n = a.start
 def flush():
     global cur, n
     if not cur: return

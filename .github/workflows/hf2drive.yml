@@ -1,0 +1,19 @@
+name: hf2drive
+on:
+  workflow_dispatch:
+    inputs:
+      folder: {description: "Drive folder id", required: true}
+      urls: {description: "space-separated file URLs", required: true}
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: stream to Drive
+        env:
+          DRIVE5_CLIENT: ${{ secrets.DRIVE5_CLIENT }}
+          DRIVE5_TOKEN: ${{ secrets.DRIVE5_TOKEN }}
+          FOLDER: ${{ inputs.folder }}
+          URLS: ${{ inputs.urls }}
+        run: python3 tools/hf2drive.py "$FOLDER" $URLS
